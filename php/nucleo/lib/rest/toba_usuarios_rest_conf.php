@@ -27,14 +27,14 @@ class toba_usuarios_rest_conf implements
     /**
      * Retorna si el usuario password es valido
      */
-    public function es_valido($usuario, $password)
+    public function es_valido(string $usuario, string $password)
     { //se usa para basic
         $usuarios_ini = $this->get_config_usuarios($this->modelo_proyecto, self::$env_config, self::$passwd_index);
 
         foreach ($usuarios_ini->get_entradas() as $key => $u) {
-            if ($key === $usuario) {
+            if (hash_equals($key, $usuario)) {
                 if (isset($u[self::$passwd_index])) {
-                    return $u[self::$passwd_index] == $password;
+                    return hash_equals($u[self::$passwd_index], $password);
                 } else {
                     rest::app()->logger->info('Se encontro al usuario "' . $usuario . '", pero no tiene una entrada password en rest_usuario.ini');
                 }
@@ -47,12 +47,12 @@ class toba_usuarios_rest_conf implements
      * @param $usuario
      * @return mixed string\null. El password o NULL si el usuario no existe
      */
-    public function get_password($usuario)
+    public function get_password(string $usuario): ?string
     { //se usa para digest, ya que se requiere el password plano
         $usuarios_ini = $this->get_config_usuarios($this->modelo_proyecto, self::$env_config, self::$passwd_index);
 
         foreach ($usuarios_ini->get_entradas() as $key => $u) {
-            if ($key === $usuario) {
+            if (hash_equals($key, $usuario)) {
                 if (isset($u[self::$passwd_index])) {
                     return $u[self::$passwd_index];
                 } else {
@@ -68,12 +68,12 @@ class toba_usuarios_rest_conf implements
      * @param $api_key
      * @return mixed string\null. El api_key o NULL si el usuario no existe
      */
-    public function get_usuario_api_key($api_key)
+    public function get_usuario_api_key(string $api_key): ?string
     {
         $usuarios_ini = $this->get_config_usuarios($this->modelo_proyecto, self::$env_config_ak, self::$apk_index);
 
         foreach ($usuarios_ini->get_entradas() as $username => $u) {
-            if (isset($u[self::$apk_index]) && $u[self::$apk_index] === $api_key) {
+            if (isset($u[self::$apk_index]) && hash_equals($u[self::$apk_index], $api_key)) {
                 return $username;
             }
         }

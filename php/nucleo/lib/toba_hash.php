@@ -52,8 +52,8 @@ class toba_hash
     private function getSalt()
     {
         switch (strtoupper($this->metodo)) {
-            case 'BCRYPT' : $str_inicial = (version_compare(PHP_VERSION, '5.3.7') < 0) ? "$2a$" : "$2y$";
-                $salt = sprintf($str_inicial.'%02d$', $this->rounds);
+            case 'BCRYPT' :
+                $salt = sprintf('$2y$%02d$', $this->rounds);
                 break;
 
             case 'SHA512':
@@ -73,63 +73,14 @@ class toba_hash
                 toba::logger()->debug("Se suministro un algoritmo no esperado para el hash: {$this->metodo}");
                 $salt = '';
         }
-        if (version_compare(PHP_VERSION, '7.0.0') >= 0) {
-            try {
-                $bytes = random_bytes(16);												//PHP7.0
-            } catch (Exception $e) {
-                $bytes = $this->getRandomBytes(16);	//Old way
-            }
-        } else {
-            $bytes = $this->getRandomBytes(16);	//Old way
-        }
-        $salt .= $this->encodeBytes($bytes);
+
+        $salt .= $this->encodeBytes(random_bytes(16));
         return $salt;
     }
 
     //-----------------------------------------------------------------------------------------------------------------------------------------//
-    //			FUNCIONES PARA GENERAR SALT (tomadas de bcrypt.php @StackOverflow)
+    //			FUNCIONES PARA SALT (tomadas de bcrypt.php @StackOverflow)
     //-----------------------------------------------------------------------------------------------------------------------------------------//
-
-    private function getRandomBytes($count)
-    {
-        $bytes = '';
-        if (function_exists('openssl_random_pseudo_bytes') &&	(strtoupper(substr(PHP_OS, 0, 3)) !== 'WIN')) { // OpenSSL slow on Win
-            try {
-                $bytes = openssl_random_pseudo_bytes($count);
-            } catch (\Exception $e) {           //No hay suficientes bytes random
-                $bytes = '';
-            }
-        }
-        if ($bytes === '' && is_readable('/dev/urandom') && ($hRand = @fopen('/dev/urandom', 'rb')) !== false) {
-            $bytes = fread($hRand, $count);
-            if (false === $bytes) { //Fallo la lectura
-                $bytes = '';
-            }
-            fclose($hRand);
-        }
-
-        if (strlen($bytes) < $count) {           //Damn fallback
-            $bytes = '';
-            if ($this->randomState === null) {
-                $this->randomState = microtime();
-                if (function_exists('getmypid')) {
-                    $this->randomState .= getmypid();
-                }
-            }
-
-            for ($i = 0; $i < $count; $i += 16) {
-                $this->randomState = md5(microtime() . $this->randomState);
-                if (PHP_VERSION >= '5') {
-                    $bytes .= md5($this->randomState, true);
-                } else {
-                    $bytes .= pack('H*', md5($this->randomState));
-                }
-            }
-
-            $bytes = substr($bytes, 0, $count);
-        }
-        return $bytes;
-    }
 
     private function encodeBytes($input)
     {

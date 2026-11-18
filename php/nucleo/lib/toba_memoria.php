@@ -962,7 +962,7 @@ class toba_memoria
             //toba_logger::instancia()->debug('Tokens pendientes: '. count($_SESSION['_csrf']));
             return $val;
         }
-        return true;
+        return false;
     }
 
     protected function generar_unique_cripto()

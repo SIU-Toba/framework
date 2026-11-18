@@ -16,6 +16,31 @@ class toba_ef_upload extends toba_ef
     protected $extensiones_validas = null;
     protected $clase_css = 'ef-upload';
 
+    private const EXT_EJECUTABLES = [
+        'application/x-php',
+        'text/php',
+        'application/x-httpd-php',
+        'application/x-httpd-php-source',
+        'text/x-php',
+        'text/x-python',
+        'application/x-python',
+        'text/x-perl',
+        'application/x-perl',
+        'text/x-shellscript',
+        'application/x-sh',
+        'text/javascript',
+        'application/javascript',
+        'application/x-executable',
+        'application/x-pie-executable',
+        'application/x-sharedlib',
+        'application/x-dosexec',
+        'application/x-msdownload',
+        'application/x-elf',
+        'application/x-cgi',
+        'application/x-httpd-cgi',
+        'application/wasm'
+    ];
+
     public static function get_lista_parametros()
     {
         $parametros[] = 'upload_extensiones';
@@ -146,18 +171,32 @@ class toba_ef_upload extends toba_ef
                     return "Ha ocurrido un error cargando el archivo ($id)";
             }
 
-            if (!$this->solo_lectura_modificacion && isset($this->extensiones_validas) && $this->archivo_subido[$this->id_form] && !$this->es_archivo_vacio()) {
-                $rep = $_FILES[$this->id_form]['name'];
-                $ext = substr($rep, strrpos($rep, '.') + 1);
-                if (! in_array(strtolower($ext), $this->extensiones_validas)) {
-                    $extensiones = implode(', ', $this->extensiones_validas);
+            if (!$this->solo_lectura_modificacion && $this->archivo_subido[$this->id_form] && !$this->es_archivo_vacio()) {
+                $extensiones = !isset($this->extensiones_validas) ? 'usuales' : implode(', ', $this->extensiones_validas);
+                if (! $this->check_extension_valida($_FILES[$this->id_form])) {
                     $this->archivo_subido[$this->id_form] = false;
                     $this->estado = null;
-                    return "No esta permitido subir este tipo de archivo. Solo se permiten extensiones $extensiones";
                 }
+
+                return "No esta permitido subir este tipo de archivo. Solo se permiten extensiones $extensiones";
             }
         }
         return true;
+    }
+
+    protected function check_extension_valida($file)
+    {
+        if (isset($this->extensiones_validas)) {
+            $rep = $file['name'];
+            $ext = substr($rep, strrpos($rep, '.') + 1);
+            return in_array(strtolower($ext), $this->extensiones_validas);
+        } else {
+            $name = $file['tmp_name'];
+            $finfo = finfo_open(FILEINFO_MIME);
+            $mime = finfo_file($finfo, $name);
+            finfo_close($finfo);
+            return !in_array($mime, EXT_EJECUTABLES);
+        }
     }
 
     public function get_consumo_javascript()

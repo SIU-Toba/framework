@@ -2,7 +2,12 @@
 
 class toba_session_handler
 {
-    protected $default_settings = array();
+    protected $default_settings = array(
+        'session.cookie_httponly' => 'On',
+        'session.cookie_secure' => 'On',
+        'session.cookie_samesite' => 'Strict',
+        'session.use_strict_mode' => 'On',
+    );
     protected $settings = array();
 
     public function __construct()

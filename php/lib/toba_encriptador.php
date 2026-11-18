@@ -7,6 +7,9 @@
 
 use ioncube\phpOpensslCryptor\Cryptor;
 
+/**
+ * @deprecated since version 3.0.11
+ */
 class toba_encriptador
 {
     private static $instancia;
@@ -141,7 +144,6 @@ class toba_encriptador
         srand((float)microtime() * 1000000);
         for ($i = 0;$i < 8;$i++) {
             $randnumber = rand(48, 120);
-
             while (($randnumber >= 58 && $randnumber <= 64) || ($randnumber >= 91 && $randnumber <= 96)) {
                 $randnumber = rand(48, 120);
             }

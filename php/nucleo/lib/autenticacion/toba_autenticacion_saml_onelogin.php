@@ -106,7 +106,7 @@ class toba_autenticacion_saml_onelogin extends toba_autenticacion implements tob
             try {
                 toba::manejador_sesiones()->login($id_usuario, 'foobar', $datos_iniciales);                    //La clave no importa porque se autentifica via token
             } catch (toba_reset_nucleo $e) {
-                if (isset($_POST['RelayState']) && Utils::getSelfURL() != $_POST['RelayState']) {
+                if (isset($_POST['RelayState']) && Utils::getSelfURL() != $_POST['RelayState']) {       //Hay que chequear estas URLS
                     $auth->redirectTo($_POST['RelayState']);
                 } else {
                     throw $e;
@@ -290,5 +290,20 @@ class toba_autenticacion_saml_onelogin extends toba_autenticacion implements tob
             $fullUrl = substr($fullUrl, 0, -1);
         }
         return $fullUrl;
+    }
+
+    /**
+     * Metodo para comparar al menos el host/dominio de 2 urls
+     */
+    protected function checkSameHost(string $url1, string $url2): bool
+    {
+        /**
+         * TODO:
+         * Cambiar a https://www.php.net/manual/es/class.uri-rfc3986-uri.php con 8.5
+         */
+        $chk_one = parse_url($url1, PHP_URL_HOST);
+        $chk_two = parse_url($url2, PHP_URL_HOST);
+
+        return $chk_one === $chk_two;
     }
 }

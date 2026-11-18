@@ -1276,7 +1276,7 @@ abstract class toba_ap_tabla_db implements toba_ap_tabla
         // - 2 - Reemplazo valores llave con los parametros correspondientes a la fila actual
         foreach ($parametros['col_parametro'] as $col_llave) {
             $valor_llave = $fila[$col_llave];
-            $sql = str_replace(apex_db_registros_separador.$col_llave.apex_db_registros_separador, $valor_llave, $sql);
+            $sql = str_replace(apex_db_registros_separador.$col_llave.apex_db_registros_separador, toba::db($this->_fuente)->quote($valor_llave), $sql);
         }
         // - 3 - Ejecuto SQL
         toba::logger()->debug($sql);
