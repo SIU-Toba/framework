@@ -4,7 +4,20 @@
 
 [CURRENT](https://github.com/SIU-Toba/framework/compare/master...develop)
 
-[3.4.11](https://github.com/SIU-Toba/framework/releases/tag/v3.4.11) (2025-11-16)
+[3.4.12](https://github.com/SIU-Toba/framework/releases/tag/v3.4.12) (2026-11-25)
+- Se actualizan los siguientes paquetes
+     * phpoffice/phpspreadsheet: v1.30.9
+     * onelogin/php-saml: v4.5.0
+     * guzzlehttp/guzzle: v7.17.0
+     * vlucas/phpdotenv: v5.8.1
+     * nikic/php-parser: v4.19.4
+     * firebase/php-jwt: v6.11.1
+     * symfony/yaml: v6.4.50
+     * siu-toba/jwt-util: v1.1.0
+     * siu-toba/rest: v3.2.0
+
+
+[3.4.11](https://github.com/SIU-Toba/framework/releases/tag/v3.4.11) (2026-11-16)
 - Fixes varios para eliminar `deprecateds` en logs
 
 [3.4.10](https://github.com/SIU-Toba/framework/releases/tag/v3.4.10) (2025-09-11)
