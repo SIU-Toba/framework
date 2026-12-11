@@ -120,6 +120,9 @@ class toba_archivo_php
 		}
         $escp_com = escapeshellcmd($cmd);
 		if (toba_manejador_archivos::es_windows()) {
+			if (strtolower(trim($cmd)) === 'start') {
+				$escp_com = 'start ""';
+			}
 			$archivo = toba_manejador_archivos::path_a_windows($this->nombre);
 			$com = "$escp_com ". escapeshellarg($archivo);
 			toba::logger()->debug("Intentando abrir archivo con comando: '$escp_com'");
