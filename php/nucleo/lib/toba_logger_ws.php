@@ -24,18 +24,6 @@ class toba_logger_ws extends AbstractLogger
 	
 	static protected $instancia;
 
-	/**
-	 * Este es un singleton por proyecto
-	 * @return logger
-	 */
-	static function instancia($proyecto=null)
-	{
-		if (!isset(self::$instancia[$proyecto])) {
-			self::$instancia[$proyecto] = new toba_logger_ws($proyecto);
-		}
-		return self::$instancia[$proyecto];
-	}
-
     /**
      * Este es un singleton por proyecto
      * @return logger
