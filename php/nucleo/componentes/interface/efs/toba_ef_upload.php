@@ -11,23 +11,48 @@
  */
 class toba_ef_upload extends toba_ef
 {
-	protected $archivo_cargado = array();		//Se cargo un archivo en la etapa anterior?
-	protected $archivo_subido = array();		//Se subio un archivo en esta etapa
-	protected $extensiones_validas = null;
-	protected $clase_css = 'ef-upload';
-	
-	static function get_lista_parametros()
-	{
-		$parametros[] = 'upload_extensiones';
-		return $parametros;
-	}	
-	
-	function __construct($padre,$nombre_formulario,$id,$etiqueta,$descripcion,$dato,$obligatorio, $parametros)
-	{ 
-		// Controlar las extensiones válidas...
-		if (isset($parametros['upload_extensiones']) && trim($parametros['upload_extensiones']) != '') {
-			$this->extensiones_validas = array();
-			foreach (explode(',', $parametros['upload_extensiones']) as $valor) {
+    protected $archivo_cargado = array();		//Se cargo un archivo en la etapa anterior?
+    protected $archivo_subido = array();		//Se subio un archivo en esta etapa
+    protected $extensiones_validas = null;
+    protected $clase_css = 'ef-upload';
+
+    private const EXT_EJECUTABLES = [
+        'application/x-php',
+        'text/php',
+        'application/x-httpd-php',
+        'application/x-httpd-php-source',
+        'text/x-php',
+        'text/x-python',
+        'application/x-python',
+        'text/x-perl',
+        'application/x-perl',
+        'text/x-shellscript',
+        'application/x-sh',
+        'text/javascript',
+        'application/javascript',
+        'application/x-executable',
+        'application/x-pie-executable',
+        'application/x-sharedlib',
+        'application/x-dosexec',
+        'application/x-msdownload',
+        'application/x-elf',
+        'application/x-cgi',
+        'application/x-httpd-cgi',
+        'application/wasm'
+    ];
+
+    public static function get_lista_parametros()
+    {
+        $parametros[] = 'upload_extensiones';
+        return $parametros;
+    }
+
+    public function __construct($padre, $nombre_formulario, $id, $etiqueta, $descripcion, $dato, $obligatorio, $parametros)
+    {
+        // Controlar las extensiones válidas...
+        if (isset($parametros['upload_extensiones']) && trim($parametros['upload_extensiones']) != '') {
+            $this->extensiones_validas = array();
+            foreach (explode(',', $parametros['upload_extensiones']) as $valor) {
                 if (null !== $valor) {
                     $this->extensiones_validas[] = strtolower(trim($valor));
                 }
@@ -92,84 +117,98 @@ class toba_ef_upload extends toba_ef
         $this->archivo_subido[$this->id_form] = (null !== $estado);
 	}
 
-	function cargar_estado_post()
-	{
-		$this->archivo_cargado[$this->id_form] = toba::memoria()->get_dato_sincronizado($this->id_form."_cargado");
-		$this->archivo_subido[$this->id_form] = false;
-		if (isset($_FILES[$this->id_form])) {
-			if (isset($_POST[$this->id_form."_check"])) {
-				$this->archivo_subido[$this->id_form] = true;
-				$this->estado = $_FILES[$this->id_form]; 
-			}
-		}
-	}
+    public function cargar_estado_post()
+    {
+        $this->archivo_cargado[$this->id_form] = toba::memoria()->get_dato_sincronizado($this->id_form."_cargado");
+        $this->archivo_subido[$this->id_form] = false;
+        if (isset($_FILES[$this->id_form])) {
+            if (isset($_POST[$this->id_form."_check"])) {
+                $this->archivo_subido[$this->id_form] = true;
+                $this->estado = $_FILES[$this->id_form];
+            }
+        }
+    }
 
-	function es_archivo_vacio()
-	{
-		return (isset($_FILES[$this->id_form]) && $_FILES[$this->id_form]['error'] === UPLOAD_ERR_NO_FILE);
-	}
-	
-	function tiene_estado()
-	{
-		return (isset($this->archivo_cargado[$this->id_form]) && $this->archivo_cargado[$this->id_form])  || 
-			  (isset($this->archivo_subido[$this->id_form]) && $this->archivo_subido[$this->id_form] && !$this->es_archivo_vacio());
-	}
-	
-	/**
-	 * Valida que cumpla con la lista de extensiones válidas definidas.
-	 * También chequea los http://www.php.net/manual/en/features.file-upload.errors.php mensajes de error de upload de php
-     * 
-	 * @return unknown
-	 */
-	function validar_estado()
-	{
-		$padre = parent::validar_estado();
-		if ($padre !== true) {
-			return $padre;	
-		}
-		if (isset($this->archivo_subido[$this->id_form]) && $this->archivo_subido[$this->id_form]) {
-			$id = $this->estado['error']??'NFW';
-			switch($id){
-				case UPLOAD_ERR_OK:
-					break;
-				case UPLOAD_ERR_INI_SIZE:
-					return "Se supero el tamaño máximo del archivo.";
-				case UPLOAD_ERR_FORM_SIZE:
-					return "Se supero el limite expresado en el FORM";
-				case UPLOAD_ERR_NO_FILE:
-					//Este caso lo maneja el obligatorio
-					$this->archivo_subido[$this->id_form] = false;
-					break;
-				case UPLOAD_ERR_CANT_WRITE:
-					return "No tiene permisos sobre la carpeta de upload";
-				default:
-					return "Ha ocurrido un error cargando el archivo ($id)";
-			}
-                        
-			if (!$this->solo_lectura_modificacion && isset($this->extensiones_validas) && $this->archivo_subido[$this->id_form] && !$this->es_archivo_vacio()) {
-				$rep = $_FILES[$this->id_form]['name'];
-				$ext = substr($rep, strrpos($rep, '.') + 1);
-				if (! in_array(strtolower($ext), $this->extensiones_validas)) {
-					$extensiones = implode(', ', $this->extensiones_validas);
-					$this->archivo_subido[$this->id_form] = false;
-					$this->estado = null;
-					return "No esta permitido subir este tipo de archivo. Solo se permiten extensiones $extensiones";
-				}
-			}
-		}
-		return true;
-	}
-	
-	function get_consumo_javascript()
-	{
-		$consumos = array('efs/ef','efs/ef_upload');
-		return $consumos;
-	}
-	
-	function crear_objeto_js()
-	{
-		return "new ef_upload({$this->parametros_js()})";
-	}
+    public function es_archivo_vacio()
+    {
+        return (isset($_FILES[$this->id_form]) && $_FILES[$this->id_form]['error'] === UPLOAD_ERR_NO_FILE);
+    }
+
+    public function tiene_estado()
+    {
+        return (isset($this->archivo_cargado[$this->id_form]) && $this->archivo_cargado[$this->id_form])  ||
+              (isset($this->archivo_subido[$this->id_form]) && $this->archivo_subido[$this->id_form] && !$this->es_archivo_vacio());
+    }
+
+    /**
+     * Valida que cumpla con la lista de extensiones válidas definidas.
+     * También chequea los http://www.php.net/manual/en/features.file-upload.errors.php mensajes de error de upload de php
+     *
+     * @return unknown
+     */
+    public function validar_estado()
+    {
+        $padre = parent::validar_estado();
+        if ($padre !== true) {
+            return $padre;
+        }
+        if (isset($this->archivo_subido[$this->id_form]) && $this->archivo_subido[$this->id_form]) {
+            $id = $this->estado['error'] ?? 'NFW';
+            switch ($id) {
+                case UPLOAD_ERR_OK:
+                    break;
+                case UPLOAD_ERR_INI_SIZE:
+                    return "Se supero el tamaño máximo del archivo.";
+                case UPLOAD_ERR_FORM_SIZE:
+                    return "Se supero el limite expresado en el FORM";
+                case UPLOAD_ERR_NO_FILE:
+                    //Este caso lo maneja el obligatorio
+                    $this->archivo_subido[$this->id_form] = false;
+                    break;
+                case UPLOAD_ERR_CANT_WRITE:
+                    return "No tiene permisos sobre la carpeta de upload";
+                default:
+                    return "Ha ocurrido un error cargando el archivo ($id)";
+            }
+
+            if (!$this->solo_lectura_modificacion && $this->archivo_subido[$this->id_form] && !$this->es_archivo_vacio()) {
+                $extensiones = !isset($this->extensiones_validas) ? 'usuales' : implode(', ', $this->extensiones_validas);
+                if (! $this->check_extension_valida($_FILES[$this->id_form])) {
+                    $this->archivo_subido[$this->id_form] = false;
+                    $this->estado = null;
+                }
+
+                return "No esta permitido subir este tipo de archivo. Solo se permiten extensiones $extensiones";
+            }
+        }
+        return true;
+    }
+
+    protected function check_extension_valida($file)
+    {
+        if (isset($this->extensiones_validas)) {
+            $rep = $file['name'];
+            $ext = substr($rep, strrpos($rep, '.') + 1);
+            return in_array(strtolower($ext), $this->extensiones_validas);
+        } else {
+            $name = $file['tmp_name'];
+            $finfo = finfo_open(FILEINFO_MIME);
+            $mime = finfo_file($finfo, $name);
+            finfo_close($finfo);
+            return !in_array($mime, EXT_EJECUTABLES);
+        }
+    }
+
+    public function get_consumo_javascript()
+    {
+        $consumos = array('efs/ef','efs/ef_upload');
+        return $consumos;
+    }
+
+    public function crear_objeto_js()
+    {
+        return "new ef_upload({$this->parametros_js()})";
+    }	
 	
 }
 
