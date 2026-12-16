@@ -66,17 +66,21 @@ class toba_logger
 		$this->modo_salida = static::$MODO_FILE;
 	}
 	
-	/**
-	 * Este es un singleton por proyecto
-	 * @return logger
-	 */
-	static function instancia($proyecto=null)
-	{
-		if (!isset(self::$instancia[$proyecto])) {
-			self::$instancia[$proyecto] = new toba_logger($proyecto);
-		}
-		return self::$instancia[$proyecto];	
-	}
+    /**
+     * Este es un singleton por proyecto
+     * @return logger
+     */
+    public static function instancia($proyecto = null)
+    {
+        if (null === $proyecto) {
+            $proyecto = self::get_proyecto_actual();
+        }
+        
+        if (!isset(self::$instancia[$proyecto])) {
+            self::$instancia[$proyecto] = new toba_logger($proyecto);
+        }
+        return self::$instancia[$proyecto];
+    }
 
 	static function manejador_errores_recuperables($error_nro, $error_string, $error_archivo = '', $error_linea = 0)
 	{
@@ -122,22 +126,6 @@ class toba_logger
 	{
 		return $this->log(TOBA_LOG_ERROR, $mensaje, array('proyecto' => $proyecto));		
 	}
-
-    /**
-     * Este es un singleton por proyecto
-     * @return logger
-     */
-    public static function instancia($proyecto = null)
-    {
-        if (null === $proyecto) {
-            $proyecto = self::get_proyecto_actual();
-        }
-        
-        if (!isset(self::$instancia[$proyecto])) {
-            self::$instancia[$proyecto] = new toba_logger($proyecto);
-        }
-        return self::$instancia[$proyecto];
-    }
 
 	/**
 	 * Registra un suceso no contemplado que no es critico para la aplicacion
