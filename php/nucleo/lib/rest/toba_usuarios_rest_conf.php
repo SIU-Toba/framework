@@ -27,7 +27,7 @@ class toba_usuarios_rest_conf implements
     /**
      * Retorna si el usuario password es valido
      */
-    public function es_valido(string $usuario, string $password)
+    public function es_valido($usuario, $password)
     { //se usa para basic
         $usuarios_ini = $this->get_config_usuarios($this->modelo_proyecto, self::$env_config, self::$passwd_index);
 
@@ -47,7 +47,7 @@ class toba_usuarios_rest_conf implements
      * @param $usuario
      * @return mixed string\null. El password o NULL si el usuario no existe
      */
-    public function get_password(string $usuario)
+    public function get_password($usuario)
     { //se usa para digest, ya que se requiere el password plano
         $usuarios_ini = $this->get_config_usuarios($this->modelo_proyecto, self::$env_config, self::$passwd_index);
 
@@ -68,7 +68,7 @@ class toba_usuarios_rest_conf implements
      * @param $api_key
      * @return mixed string\null. El api_key o NULL si el usuario no existe
      */
-    public function get_usuario_api_key(string $api_key)
+    public function get_usuario_api_key($api_key)
     {
         $usuarios_ini = $this->get_config_usuarios($this->modelo_proyecto, self::$env_config_ak, self::$apk_index);
 
