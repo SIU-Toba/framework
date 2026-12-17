@@ -47,7 +47,7 @@ class toba_usuarios_rest_conf implements
      * @param $usuario
      * @return mixed string\null. El password o NULL si el usuario no existe
      */
-    public function get_password(string $usuario): ?string
+    public function get_password(string $usuario)
     { //se usa para digest, ya que se requiere el password plano
         $usuarios_ini = $this->get_config_usuarios($this->modelo_proyecto, self::$env_config, self::$passwd_index);
 
@@ -68,7 +68,7 @@ class toba_usuarios_rest_conf implements
      * @param $api_key
      * @return mixed string\null. El api_key o NULL si el usuario no existe
      */
-    public function get_usuario_api_key(string $api_key): ?string
+    public function get_usuario_api_key(string $api_key)
     {
         $usuarios_ini = $this->get_config_usuarios($this->modelo_proyecto, self::$env_config_ak, self::$apk_index);
 
