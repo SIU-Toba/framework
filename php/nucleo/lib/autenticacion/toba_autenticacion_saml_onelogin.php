@@ -278,18 +278,16 @@ class toba_autenticacion_saml_onelogin extends toba_autenticacion implements tob
 		$this->verificar_errores_onelogin($auth);
 	}
 
-        protected function getProyectoUrl()
-        {
-            $fullUrl = toba::instancia()->get_parametro_seccion_proyecto($this->proyecto_login, "full_url");
-            if (is_null($fullUrl)) {                                    //Fallback al nombre del servidor
-                $fullUrl = toba_http::get_protocolo() . toba_http::get_nombre_servidor();
-                $fullUrl .= toba::instancia()->get_url_proyecto($this->proyecto_login);
-            }
+    protected function getProyectoUrl()
+    {
+        $fullUrl = toba::instancia()->get_parametro_seccion_proyecto($this->proyecto_login, "full_url");
+        if (is_null($fullUrl)) {                                    //Fallback al nombre del servidor
+            $fullUrl = toba_http::get_protocolo() . toba_http::get_nombre_servidor();
+            $fullUrl .= toba::instancia()->get_url_proyecto($this->proyecto_login);
+        }
 
-            if (substr($fullUrl, -1) == '/') {                  //Le quito ultima / para garantizar homogeneidad
-                   $fullUrl = substr($fullUrl, 0, -1);
-            }
-            return $fullUrl;
+        if (substr($fullUrl, -1) == '/') {                  //Le quito ultima / para garantizar homogeneidad
+               $fullUrl = substr($fullUrl, 0, -1);
         }
         return $fullUrl;
     }
