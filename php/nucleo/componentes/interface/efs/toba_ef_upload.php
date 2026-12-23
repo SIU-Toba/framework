@@ -172,13 +172,13 @@ class toba_ef_upload extends toba_ef
             }
 
             if (!$this->solo_lectura_modificacion && $this->archivo_subido[$this->id_form] && !$this->es_archivo_vacio()) {
-                $extensiones = !isset($this->extensiones_validas) ? 'usuales' : implode(', ', $this->extensiones_validas);
                 if (! $this->check_extension_valida($_FILES[$this->id_form])) {
                     $this->archivo_subido[$this->id_form] = false;
                     $this->estado = null;
+                    
+                    $extensiones = !isset($this->extensiones_validas) ? 'usuales' : implode(', ', $this->extensiones_validas);
+                    return "No esta permitido subir este tipo de archivo. Solo se permiten extensiones $extensiones";
                 }
-
-                return "No esta permitido subir este tipo de archivo. Solo se permiten extensiones $extensiones";
             }
         }
         return true;
