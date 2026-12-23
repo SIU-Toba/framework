@@ -195,7 +195,7 @@ class toba_ef_upload extends toba_ef
             $finfo = finfo_open(FILEINFO_MIME);
             $mime = finfo_file($finfo, $name);
             finfo_close($finfo);
-            return !in_array($mime, EXT_EJECUTABLES);
+            return !in_array($mime, self::EXT_EJECUTABLES);
         }
     }
 
