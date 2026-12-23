@@ -318,7 +318,7 @@ class ci_cliente_rest extends toba_ci
 
         if (isset($datos['imagen'])) {
             $path = $this->mover_a_directorio_propio($datos['imagen']);
-            $imagen = file_get_contents($path, FILE_BINARY);
+            $imagen = file_get_contents($path, false);
             $img_para_ws = base64_encode($imagen);
             $mensaje = array('imagen' => $img_para_ws);
             $cliente = $this->get_cliente_rest();
